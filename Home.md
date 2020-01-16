@@ -125,6 +125,6 @@ Notice that the `TestContainer` constructor was altered to take a `BlockPos`, me
 The end result?
 
 
-![Spinnery](https://i.imgur.com/M35Bgbl.png)
+![Spinnery](https://i.imgur.com/snn8q8d.png)
 
 _Spinnery is licensed under the LGPL-3.0 license._
