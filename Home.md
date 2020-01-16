@@ -14,6 +14,19 @@
   - `WStaticImage` - implements a static image object that displays the selected image.
   - `WDynamicImage` - implements a dynamic image object that displays a sequence of images. Work in progress.
 - `Theme` - handles theme loading, parsing, building, and management. Themes are JSONs located under `./minecraft/resources/spinnery`. A [default one](https://github.com/vini2003/Spinnery/blob/master/src/main/resources/assets/spinnery/default.json) is provided. Themes have an `ID`, which is a `String`. A `Theme` can be retrieved from the `ResourceRegistry` with `ResourceRegistry.get(theme)`. A sub-theme (for a specific widget) can be obtained with `.get(theme).getXTheme()`. `WColor` is a class that holds `Alpha`, `Red`, `Green` and `Blue` members used for drawing. Strings in the JSON are parsed to `WColor`s, which are stored inside the sub-theme. A `WColor` element can be obtained with `.get(theme).getXTheme().getXPart()`. Raw `RGB` integer values can be obtained with `.RGB`. Any themes located in `./minecraft/resources/spinnery` will automatically be loaded on resource load/reload (supporting `F3 + T`).
+- All widgets have runnables that are called when their specified action happens, and which have corresponding getters and setters:
+    - `linkedRunnableOnCharTyped`
+    - `linkedRunnableOnMouseClicked`
+    - `linkedRunnableOnKeyPressed`
+    - `linkedRunnableOnKeyReleased`
+    - `linkedRunnableOnFocusGained`
+    - `linkedRunnableOnFocusReleased`
+    - `linkedRunnableOnDrawTooltip`
+    - `linkedRunnableOnMouseReleased`
+    - `linkedRunnableOnMouseMoved`
+    - `linkedRunnableOnMouseDragged`
+    - `linkedRunnableOnMouseScrolled`
+    - `linkedRunnableOnSlotClicked`
 
 **Example:**
 
