@@ -3,7 +3,7 @@
 - `BaseScreen`- extension of Vanilla screen, implements methods used by Spinnery, and overrides default behaviour. `extend` this if you need extra functionality.
 - `BaseContainer` - extension of Vanilla container, implements methods used by Spinnery, and overrides default behaviour. `extend` this if you need extra functionality.
 - `WWidget` - base class that any and all widgets build/should build upon. `extend` this if you need extra functionality; though Spinnery, by default, provides some extensions:
-  - [`WPanel`](blob:https://imgur.com/4d402d39-855a-458c-a4b8-4dda68e5e6c7) - all widgets must be linked to a panel, but not necessarily be located on top of it.
+  - [`WPanel`](https://i.imgur.com/ow1H5KZ.png) - all widgets must be linked to a panel, but not necessarily be located on top of it.
   - [`WButton`](https://i.imgur.com/KUMbbME.png) - implements a simple self-resetting button. Optionally, provides a label.
   - [`WToggle`](https://i.imgur.com/Ka3otpS.png) - implements a simple non-self-resetting toggle. Optionally, provides a label.
   - [`WDropdown`](https://i.imgur.com/v7YAKCy.png) - implements a simple drop-down panel. Optionally, provides a label. Internally, widgets are stored in a two-dimensional array, implemented through a `List` of `List`s.
