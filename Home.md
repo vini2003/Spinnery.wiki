@@ -1,3 +1,43 @@
+**Setup:**
+
+**Spinnery uses Loom `0.2.6-SNAPSHOT` with `v2` mappings!**
+
+To use them, in `build.gradle`:
+
+```gradle
+plugins {
+	id 'fabric-loom' version '0.2.6-SNAPSHOT'
+}
+```
+
+It is necessary to specify `:v2` after the Yarn version:
+
+```gradle
+dependencies {
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+}
+```
+
+Spinnery itself is hosted on JitPack. As such, you must add it as a repository:
+
+```gradle
+repositories {
+	maven {
+		name = "JitPack"
+		url "https://jitpack.io"
+	}
+}
+```
+
+With that done, simply add the library as a dependency, checking the version on JitPack (`10b33ccf05`, at the time of writing):
+
+```gradle
+dependencies {
+	modCompile "com.github.vini2003:Spinnery:10b33ccf05"
+	include "com.github.vini2003:Spinnery:10b33ccf05"
+}
+```
+
 **Contents:**
 - `BaseRenderer` - in-house rendering utilities, exposed publicly.
 - `BaseScreen`- extension of Vanilla screen, implements methods used by Spinnery, and overrides default behaviour. `extend` this if you need extra functionality.
