@@ -46,7 +46,7 @@ package spinnery.container.common;
 
 import net.minecraft.entity.player.PlayerInventory;
 
-import spinnery.container.common.widget.WPanel;
+import spinnery.container.common.widget.WInterface;
 
 public class TestContainer extends BaseContainer {
 	public TestContainer(int synchronizationID, PlayerInventory newLinkedPlayerInventory) {
@@ -55,10 +55,12 @@ public class TestContainer extends BaseContainer {
 }
 ```
 
-Then, add a main panel to the container:
+Then, add an interface to the container:
 
-```java
-setLinkedPanel(new WPanel(x, y, z, sizeX, sizeY, this));
+```java		
+WInterface mainInterface = new WInterface(WPosition.of(WType.FREE, 0, 0, 0), WSize.of(170, 96), this);
+
+getInterfaces().add(mainInterface);
 ```
 
 Afterwards, register the container on the server:
