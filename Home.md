@@ -29,12 +29,12 @@ repositories {
 }
 ```
 
-With that done, simply add the library as a dependency, checking the version on JitPack (`10b33ccf05`, at the time of writing):
+With that done, simply add the library as a dependency, checking the version on JitPack (`74514c2b0b`, at the time of writing):
 
 ```gradle
 dependencies {
-	modCompile "com.github.vini2003:Spinnery:10b33ccf05"
-	include "com.github.vini2003:Spinnery:10b33ccf05"
+	modCompile "com.github.vini2003:Spinnery:74514c2b0b"
+	include "com.github.vini2003:Spinnery:74514c2b0b"
 }
 ```
 
