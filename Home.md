@@ -38,36 +38,6 @@ dependencies {
 }
 ```
 
-**Contents:**
-- `BaseRenderer` - in-house rendering utilities, exposed publicly.
-- `BaseScreen`- extension of Vanilla screen, implements methods used by Spinnery, and overrides default behaviour. `extend` this if you need extra functionality.
-- `BaseContainer` - extension of Vanilla container, implements methods used by Spinnery, and overrides default behaviour. `extend` this if you need extra functionality.
-- `WWidget` - base class that any and all widgets build/should build upon. `extend` this if you need extra functionality; though Spinnery, by default, provides some extensions:
-  - [`WPanel`](https://i.imgur.com/ow1H5KZ.png) - all widgets must be linked to a panel, but not necessarily be located on top of it.
-  - [`WButton`](https://i.imgur.com/KUMbbME.png) - implements a simple self-resetting button. Optionally, provides a label.
-  - [`WToggle`](https://i.imgur.com/Ka3otpS.png) - implements a simple non-self-resetting toggle. Optionally, provides a label.
-  - [`WDropdown`](https://i.imgur.com/v7YAKCy.png) - implements a simple drop-down panel. Optionally, provides a label. Internally, widgets are stored in a two-dimensional array, implemented through a `List` of `List`s.
-  - [`WList`](https://i.imgur.com/YcV1VaY.png) - implements a simple list, with smooth scrolling. Optionally, provides a label. Internally, widgets are stored in a two-dimensional array, implemented through a `List` of `List`s.
-  - [`WDynamicText`](https://i.imgur.com/HnKnxvJ.png) - implements a complete textbox, with support for `Ctrl + C`, `Ctrl + V`, `Ctrl + A`, `Ctrl + D`, `Shift + Left (A)`, `Shift + Right (D)`, `Delete`, `Left (A)`, `Right (D)` and `Backspace`, alongside text culling allowing for longer-than-textbox texts. Optionally, provides a label/default text.
-  - [`WStaticText`](https://i.imgur.com/FluDeWu.png) - implements a simple static text object, with no default text wrapping by default.
-  - [`WSlot`](https://i.imgur.com/leoicHF.png) - reimplements `Slot` class to be decent. `Shift + RMB + Drag` will place `1` item in slots the cursor is dragged on top of. `Shift + LMB + Drag` will evenly distribute items through the same slots.
-  - `WStaticImage` - implements a static image object that displays the selected image.
-  - `WDynamicImage` - implements a dynamic image object that displays a sequence of images. Work in progress.
-- `Theme` - handles theme loading, parsing, building, and management. Themes are JSONs located under `./minecraft/resources/spinnery`. A [default one](https://github.com/vini2003/Spinnery/blob/master/src/main/resources/assets/spinnery/default.json) is provided. Themes have an `ID`, which is a `String`. A `Theme` can be retrieved from the `ResourceRegistry` with `ResourceRegistry.get(theme)`. A sub-theme (for a specific widget) can be obtained with `.get(theme).getXTheme()`. `WColor` is a class that holds `Alpha`, `Red`, `Green` and `Blue` members used for drawing. Strings in the JSON are parsed to `WColor`s, which are stored inside the sub-theme. A `WColor` element can be obtained with `.get(theme).getXTheme().getXPart()`. Raw `RGB` integer values can be obtained with `.RGB`. Any themes located in `./minecraft/resources/spinnery` will automatically be loaded on resource load/reload (supporting `F3 + T`).
-- All widgets have runnables that are called when their specified action happens, and which have corresponding getters and setters:
-    - `linkedRunnableOnCharTyped`
-    - `linkedRunnableOnMouseClicked`
-    - `linkedRunnableOnKeyPressed`
-    - `linkedRunnableOnKeyReleased`
-    - `linkedRunnableOnFocusGained`
-    - `linkedRunnableOnFocusReleased`
-    - `linkedRunnableOnDrawTooltip`
-    - `linkedRunnableOnMouseReleased`
-    - `linkedRunnableOnMouseMoved`
-    - `linkedRunnableOnMouseDragged`
-    - `linkedRunnableOnMouseScrolled`
-    - `linkedRunnableOnSlotClicked`
-
 **Example:**
 
 Create a class that `extends` `BaseContainer`:
@@ -116,59 +86,120 @@ Once that's done, congratulations, you have a working container and screen that 
 Here's some example code so you have something to base yourself on:
 
 ```java
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.BasicInventory;
+import net.minecraft.item.Items;
+import net.minecraft.text.LiteralText;
+import spinnery.common.BaseContainer;
+import spinnery.widget.WButton;
+import spinnery.widget.WDropdown;
+import spinnery.widget.WDynamicText;
+import spinnery.widget.WHorizontalSlider;
+import spinnery.widget.WInterface;
+import spinnery.widget.WList;
+import spinnery.widget.WPosition;
+import spinnery.widget.WSize;
+import spinnery.widget.WSlot;
+import spinnery.widget.WStaticText;
+import spinnery.widget.WTabHolder;
+import spinnery.widget.WToggle;
+import spinnery.widget.WType;
+
 public class TestContainer extends BaseContainer {
-	public TestContainer(int synchronizationID, BlockPos newLinkedInventoryPosition, PlayerInventory newLinkedPlayerInventory) {
+	public TestContainer(int synchronizationID, PlayerInventory newLinkedPlayerInventory) {
 		super(synchronizationID, newLinkedPlayerInventory);
 
-		setLinkedInventory(((TestBlock) newLinkedPlayerInventory.player.world.getBlockState(newLinkedInventoryPosition).getBlock()).getInventory());
+		BasicInventory basicInventory = new BasicInventory(16);
 
-		setLinkedPanel(new WPanel(30, 0, - 10, 170, 210, this));
+		getInventories().put(PLAYER_INVENTORY, newLinkedPlayerInventory);
+		getInventories().put(1, basicInventory);
 
-		linkedPanel.center();
+		// WInterface
+		WInterface mainInterface = new WInterface(WPosition.of(WType.FREE, 0, 0, 0), WSize.of(170, 96), this);
 
-		WSlot.addPlayerInventory(0, 18, 18, linkedPlayerInventory, linkedPanel);
+		getInterfaces().add(mainInterface);
 
-		WDropdown dropdownA = new WDropdown(WAnchor.MC_ORIGIN, - 70, 0, 0, 66, 18, 66, 170, linkedPanel);
+		mainInterface.center();
+		mainInterface.setY(32);
 
-		WStaticText staticTextA = new WStaticText(WAnchor.MC_ORIGIN, 0, 0, 20, "? ?? ???", linkedPanel);
+		mainInterface.setOnAlign(() -> {
+			mainInterface.center();
+			mainInterface.setY(32);
+		});
+		// WInterface
 
-		dropdownA.add(staticTextA);
 
-		WList listA = new WList(WAnchor.MC_ORIGIN, 174, 0, 0, 66, 170, linkedPanel);
 
-		for (int i = 0; i < 54; ++ i) {
-			WSlot slotA = new WSlot(WAnchor.MC_ORIGIN, 0, 0, 3, 18, 18, ++ i, linkedInventory, linkedPanel);
-			WSlot slotB = new WSlot(WAnchor.MC_ORIGIN, 0, 0, 3, 18, 18, ++ i, linkedInventory, linkedPanel);
-			WSlot slotC = new WSlot(WAnchor.MC_ORIGIN, 0, 0, 3, 18, 18, ++ i, linkedInventory, linkedPanel);
+		// WDropdown
+		WDropdown dropdownA = new WDropdown(WPosition.of(WType.ANCHORED, 174, 0, 0, mainInterface), WSize.of(64, 16, 64, 154), mainInterface);
 
-			listA.add(slotA, slotB, slotC);
-		}
+		WToggle toggleA = new WToggle(WPosition.of(WType.ANCHORED, 0, 0, 1, dropdownA), WSize.of(18, 9), mainInterface);
 
-		WHorizontalSlider sliderA = new WHorizontalSlider(WAnchor.MC_ORIGIN, 30, 25, 0, 18, 9, 9, linkedPanel);
+		dropdownA.add(toggleA);
+		dropdownA.setLabel(new LiteralText("Dropdown"));
+		// WDropdown
 
-		WToggle toggleA = new WToggle(WAnchor.MC_ORIGIN, 30, 50, 0, 18, 9, linkedPanel);
-		WToggle toggleB = new WToggle(WAnchor.MC_ORIGIN, 30, 70, 0, 18, 9, linkedPanel);
-		WToggle toggleC = new WToggle(WAnchor.MC_ORIGIN, 30, 90, 0, 18, 9, linkedPanel);
 
-		WButton buttonA = new WButton(WAnchor.MC_ORIGIN, 55, 50, 20, 9, 9, linkedPanel);
-		WButton buttonB = new WButton(WAnchor.MC_ORIGIN, 55, 70, 20, 9, 9, linkedPanel);
-		WButton buttonC = new WButton(WAnchor.MC_ORIGIN, 55, 90, 20, 9, 9, linkedPanel);
 
-		buttonA.setLabel("Yeet");
-		buttonB.setLabel("Yoot");
-		buttonC.setLabel("Yuut");
+		// WList
+		WList listA = new WList(WPosition.of(WType.ANCHORED, -70, 0, 1, mainInterface), WSize.of(64, 154), mainInterface);
 
-		WDynamicText dynamicTextA = new WDynamicText(WAnchor.MC_ORIGIN, 30, 110, 0, 100, 18, linkedPanel);
+		WToggle toggleB = new WToggle(WPosition.of(WType.ANCHORED, 0, 0, 1, listA), WSize.of(18, 9), mainInterface);
 
-		dynamicTextA.setLabel("Type here...");
+		listA.add(toggleB);
+		listA.setLabel(new LiteralText("List"));
+		// WList
 
-		listA.setLabel("Slots!");
 
-		linkedPanel.setLabel("Hello, world!");
 
-		dropdownA.setLabel("OwO");
+		// WTabHolder
+		WTabHolder tabHolderA = new WTabHolder(WPosition.of(WType.ANCHORED, 0, 100, 1, mainInterface), WSize.of(170, 64), mainInterface);
 
-		getLinkedPanel().add(listA, sliderA, dropdownA, toggleA, toggleB, buttonA, buttonB, buttonC, toggleC, dynamicTextA);
+		WTabHolder.WTab tabA = tabHolderA.addTab(Items.EMERALD, new LiteralText("Tab A"));
+		WTabHolder.WTab tabB = tabHolderA.addTab(Items.EMERALD, new LiteralText("Tab B"));
+		// WTabHolder
+
+
+
+		// WButton
+		WButton buttonA = new WButton(WPosition.of(WType.ANCHORED, 8, 8, 1, mainInterface), WSize.of(48, 18), mainInterface);
+		WButton buttonB = new WButton(WPosition.of(WType.ANCHORED, 8, 28, 1, mainInterface), WSize.of(27, 18), mainInterface);
+
+		buttonA.setLabel(new LiteralText("Button A"));
+		buttonB.setLabel(new LiteralText("Button B"));
+		// WButton
+
+
+
+		// WDynamicText
+		WDynamicText dynamicTextA = new WDynamicText(WPosition.of(WType.ANCHORED, 8, 130, 0, mainInterface), WSize.of(156, 18), mainInterface);
+
+		dynamicTextA.setLabel(new LiteralText("§oDynamicText A..."));
+
+		tabA.add(dynamicTextA);
+		// WDynamicText
+
+
+
+		// WStaticText
+		WStaticText staticTextA = new WStaticText(WPosition.of(WType.ANCHORED, 8, 74, 0, mainInterface), mainInterface, new LiteralText("StaticText A"));
+		// WStaticText
+
+
+
+		// WHorizontalSlider
+		WHorizontalSlider horizontalSliderA = new WHorizontalSlider(WPosition.of(WType.ANCHORED, 8, 48, 0, mainInterface), WSize.of(48, 12), mainInterface, 9);
+		// WHorizontalSlider
+
+
+
+		// WSlot
+		WSlot.addArray(WPosition.of(WType.ANCHORED, 90, 8, 0, mainInterface), WSize.of(18, 18), mainInterface, 0, 1, 4, 4);
+		// WSlot
+
+
+		
+		mainInterface.add(dropdownA, listA, tabHolderA, buttonA, buttonB, staticTextA, horizontalSliderA);
 	}
 }
 ```
@@ -178,6 +209,6 @@ Notice that the `TestContainer` constructor was altered to take a `BlockPos`, me
 The end result?
 
 
-![Spinnery](https://i.imgur.com/snn8q8d.png)
+![Spinnery](https://i.imgur.com/1MNAc9f.png)
 
 _Spinnery is licensed under the LGPL-3.0 license._
