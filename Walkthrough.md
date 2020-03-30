@@ -1,4 +1,4 @@
-# Walk-through
+# Walkthrough
 
 Spinnery is a GUI library for Minecraft 1.15 to 1.16. Written to be severely abstracted to allow for quick porting and less dependency on Minecraft code, it is by all means a fairly capable framework, not directly based on existing models. Effectively, it can be subdivided as seen in the following graph:
 
@@ -137,6 +137,141 @@ Remember when we stored variables in the Container? We use them here to give the
 
 We'll once again be acquiring the `WInterface`:
 
-// TODO-REST
+```java
+WInterface mainInterface = getInterface();
+```
 
-FOR NOW, USE THE GITBOOK: https://vini2003.gitbook.io/spinnery/
+Notice, however, that it does not, by default, have a background panel (those gray things)!
+We must add one ourselves - since this appears to the player, it needs a `Size` and a `Position`!
+
+```java
+WPanel mainPanel = mainInterface.createChild(WPanel::new, Position.of(0, 0, 0), Size.of(9 * 18 + 8, 3 * 18 + 108)).setParent(mainInterface);
+```
+
+You can see a few distinctive things there. Firstly, we create a `WPanel` instance. Then, assign it a `Position` of `(0, 0, 0)` - in order, X, Y, and Z.
+
+Wait, Z?
+
+Well, Z means depth. The lower the Z, the further from the camera.
+
+Afterwards, we assign it a `Size` of width `9 * 18 + 8` and height `3 * 18 + 108`. Why `9` and `3`?
+
+Because that's the width and height of our slot array, and we want to cover that!
+
+Now, about that `+ 8`, and that `+ 108`?
+
+Those are offsets to allow a bit of space before and after the widgets, so they aren't directly touching the borders of the panel.
+
+We must then give it a bit of data:
+
+```java
+mainPanel.setLabel(container.name);
+
+mainPanel.setOnAlign(WAbstractWidget::center);
+
+mainPanel.center();
+
+mainInterface.add(mainPanel);
+```
+
+Okay, that's enough panel for me. Let's add the `WSlot`s!
+
+```java
+WSlot.addPlayerInventory(Position.of(mainPanel, ((mainPanel.getWidth()) / 2) - (int) (18 * 4.5f), 3 * 18 + 24, 1), Size.of(18, 18), mainInterface);
+WSlot.addArray(Position.of(mainPanel, 4, 19, 1), Size.of(18, 18), mainInterface, 0, BackpackContainer.BACKPACK_INVENTORY, 9, 3);
+```
+
+```java
+I'll leave that for you to figure out - don't bother too much with the positions, offsets and widths - all you need to know is that when Position::of is given a widget as a parameter, the position is relative to that widget's position. Unlike the Container's arrays, however, you may realize these have Sizes and Positions, meaning they're actually drawn - in other words, they're client-side widgets.
+```
+
+## Registering the Container and the Screen
+
+You now have a fully function Container, and a fully functional Screen - congratulations!
+
+But wait, you can't even open them! None of this was worth it!
+
+_Just kidding._
+
+Somewhere, register your Container with Fabric API, on both client-side _and_ server-side:
+
+```java
+ContainerProviderRegistry.INSTANCE.registerFactory(BACKPACK_CONTAINER,
+      (syncId, id, player, buf) -> new BackpackContainer(syncId, buf.readText(), player.inventory));
+```
+
+Then, register the Screen:
+
+```java
+ScreenProviderRegistry.INSTANCE.registerFactory(ContainerRegistry.BACKPACK_CONTAINER, BackpackContainerScreen::new);
+```
+
+And now... open it somewhere! For example, let's open it on an Item's `use`:
+
+```java
+@Override
+public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+   if (!world.isClient) {
+      ContainerProviderRegistry.INSTANCE.openContainer(ContainerRegistry.BACKPACK_CONTAINER, user, (buffer) -> {
+         buffer.writeText(new TranslatableText(this.getTranslationKey()));
+      });
+   }
+   return TypedActionResult.success(user.getMainHandStack());
+}
+```
+
+As you may see, you should never open it on the client-side. Always open the Container on the server-side, and vanilla will take care of sending that to the client. With that out of the way, you should now see your beautiful backpack's Container!
+
+## Implementing Backpack Behavior
+
+You have a backpack Container, and a backpack Screen - but what is that worth?
+
+For fun, let's make it actually work - conveniently, Spinnery makes that very easy.
+
+Firstly, a backpack stores its items in its NBT data, internally referred to as a `CompoundTag`. As such, whenever you open the container, you need to read the inventory from the `ItemStack` the player used onto the inventory you just created. But wait, how do I get that stack?
+
+Firstly, add a new `ItemStack` class member:
+
+```java
+ItemStack backpackStack;
+```
+
+Afterwards, on the constructor, update its value:
+
+```java
+backpackStack = player.getStackInHand(player.getActiveHand());
+```
+
+It's fairly simple. Then, make use of `InventoryUtilities` to de-serialize the inventory from the tag onto the inventory:
+
+```java
+InventoryUtilities.read(backpackInventory, backpackStack.getTag());
+```
+
+If you tried to run that, you'd realize it'd error, because the tag of the stack may be empty if the backpack was just crafted. You can solve that by only loading the inventory when the `backpackStack.hasTag()`, thus wrapping the above code in an `if` with such condition.
+
+You now have a properly de-serialized inventory Spinnery can interact with. Now, add an `InventoryListener` that will update the backpack's NBT data whenever a `WSlot` is manipulated:
+
+```java
+backpackInventory.addListener(new InventoryListener() {
+   @Override
+   public void onInvChange(Inventory inventory) {
+      backpackStack.setTag(InventoryUtilities.write(getInventory(BACKPACK_INVENTORY), new CompoundTag()));
+   }
+});
+```
+
+You can replace it with a lambda if so desired. Great, you've got that done... but what happens when you close the Container? You should also save the NBT data there for safety.
+
+```java
+@Override
+public void close(PlayerEntity player) {
+   backpackStack.setTag(InventoryUtilities.write(getInventory(BACKPACK_INVENTORY), new CompoundTag()));
+
+   super.close(player);
+}
+```
+
+Great, you now have a fully working backpack. That was quite simple, wasn't it?
+
+You now know the basics of how Spinnery works, meaning I'll be throwing some code at you in the next pages and you should be able to figure that out by yourself!
