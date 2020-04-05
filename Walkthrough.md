@@ -34,13 +34,12 @@ With that out of the way, let's move onto the juicy details!
 Firstly, what does a backpack's Container (and Screen) need?
 
 - An `int` `synchronizationId`, so we can match Containers on the back-end.
-- A `Text` `name`, so the Container itself has a name.
 - A `PlayerInventory` `playerInventory`, essential even if you don't directly use it.
 
 Those arguments should usually be passed through a constructor, so let's make one:
 
 ```java
-public BackpackContainer(int synchronizationID, Text name, PlayerInventory playerInventory)
+public BackpackContainer(int synchronizationID, PlayerInventory playerInventory)
 ```
 
 With that done, we now need to call `super` to set up the `BaseContainer` itself:
