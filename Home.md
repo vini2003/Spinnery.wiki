@@ -33,7 +33,7 @@ dependencies {
 - Add `spinnery_version` to your `gradle.properties`:
 
 ```gradle
-	spinnery_version = 2.0.X+fabric-Y
+	spinnery_version = X.X.X+fabric-Y
 ```
 
 With that done, you may now use Spinnery for whatever you desire!
