@@ -192,6 +192,10 @@ But wait, you can't even open them! None of this was worth it!
 
 _Just kidding._
 
+Firstly, you need an `Identifier` for your container. This is usually a `public static final` field in the class where you register your containers. Let's go with:
+
+`public static final Identifier BACKPACK_CONTAINER = new Identifier("example", "backpack_container");`
+
 Somewhere, register your Container with Fabric API, on both client-side _and_ server-side:
 
 ```java
@@ -244,7 +248,7 @@ backpackStack = player.getStackInHand(player.getActiveHand());
 It's fairly simple. Then, make use of `InventoryUtilities` to de-serialize the inventory from the tag onto the inventory:
 
 ```java
-InventoryUtilities.read(backpackInventory, backpackStack.getTag());
+backpackInventory = InventoryUtilities.read(backpackStack.getTag());
 ```
 
 If you tried to run that, you'd realize it'd error, because the tag of the stack may be empty if the backpack was just crafted. You can solve that by only loading the inventory when the `backpackStack.hasTag()`, thus wrapping the above code in an `if` with such condition.
