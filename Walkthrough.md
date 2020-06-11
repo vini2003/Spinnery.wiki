@@ -194,7 +194,9 @@ _Just kidding._
 
 Firstly, you need an `Identifier` for your container. This is usually a `public static final` field in the class where you register your containers. Let's go with:
 
-`public static final Identifier BACKPACK_CONTAINER = new Identifier("example", "backpack_container");`
+```java
+public static final Identifier BACKPACK_CONTAINER = new Identifier("example", "backpack_container");
+```
 
 Somewhere, register your Container with Fabric API, on both client-side _and_ server-side:
 
